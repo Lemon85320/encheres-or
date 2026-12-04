@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Calculateur Enchères Or v6</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-border: #334155;
+    --gold: #f59e0b;
+    --gold-light: #fef3c7;
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.15);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  h1 {
+    font-size: 18px;
+    margin: 0 0 12px 0;
+    color: var(--gold);
+    text-align: center;
+    letter-spacing: 0.3px;
+  }
+  .result-box {
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .main-target {
+    background: var(--green-bg);
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .main-target .label {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #6ee7b7;
+    font-weight: 700;
+  }
+  .main-target .value {
+    font-size: 30px;
+    font-weight: 800;
+    color: #34d399;
+    margin: 2px 0;
+  }
+  .main-target .sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+  }
+  .stat .label { font-size: 11px; color: var(--muted); }
+  .stat .value { font-size: 16px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .stat .value.gold { color: var(--gold); }
+  .banner-info {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--gold-light);
+    background: rgba(245, 158, 11, 0.12);
+    padding: 6px 8px;
+    border-radius: 6px;
+    text-align: center;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  button.chip {
+    flex: 1 1 auto;
+    min-width: 72px;
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 9px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  button.chip.active {
+    background: var(--gold);
+    color: #0f172a;
+    border-color: var(--gold);
+    font-weight: 800;
+  }
+  button.chip small {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.85;
+  }
+  .input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  input[type="number"], input[type="text"] {
+    width: 100%;
+    background: #0f172a;
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+  .btn-clear {
+    background: #334155;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ios-warning {
+    display: none;
+    background: #7f1d1d;
+    color: #fecaca;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<h1>Calculateur Enchères Or</h1>
+
+<div id="iosWarning" class="ios-warning">
+  Aperçu Fichiers iOS détecté (scripts bloqués par Apple). Touchez <b>Partager &gt; Chrome</b> (ou Firefox) pour activer les boutons.
+</div>
+
+<div class="result-box">
+  <div class="main-target">
+    <div class="label">Prix conseillé à ne pas dépasser (Marteau)</div>
+    <div class="value" id="resPrudent">0,00 €</div>
+    <div class="sub" id="resPrudentSub">Soit 0,00 €/g brut • Coût frais inclus : 0,00 €</div>
+  </div>
+  <div class="grid-2">
+    <div class="stat">
+      <div class="label">Plafond strict fonte (0%)</div>
+      <div class="value gold" id="resStrict">0,00 €</div>
+    </div>
+    <div class="stat">
+      <div class="label">Plafond strict / g brut</div>
+      <div class="value" id="resStrictG">0,00 €/g</div>
+    </div>
+    <div class="stat">
+      <div class="label">Valeur métal pure</div>
+      <div class="value" id="resMetal">0,00 €</div>
+    </div>
+    <div class="stat">
+      <div class="label">Poids d'or fin (24K)</div>
+      <div class="value" id="resOrFin">0,00 g</div>
+    </div>
+  </div>
+  <div class="banner-info" id="modeDetail">
+    Mode Bijou / Pièce (100 %) : 0,00 g d'or pris en compte
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">1. Type de lot (part d'or estimée)</div>
+  <div class="btn-group" id="typeGroup">
+    <button type="button" class="chip active" data-ratio="1" data-label="Bijou / Pièce">Bijou / Pièce<small>100 %</small></button>
+    <button type="button" class="chip" data-ratio="0.85" data-label="Bague petit pavage">Bague petit pavage<small>85 %</small></button>
+    <button type="button" class="chip" data-ratio="0.66" data-label="Grosse bague">Grosse bague<small>66 %</small></button>
+    <button type="button" class="chip" data-ratio="0.23" data-label="Gousset 1 cuvette">Gousset 1 cuvette<small>23 %</small></button>
+    <button type="button" class="chip" data-ratio="0.33" data-label="Gousset 2 cuvettes">Gousset 2 cuvettes<small>33 %</small></button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">2. Poids brut du lot (en grammes)</div>
+  <div class="input-row">
+    <input type="text" id="poidsInput" inputmode="decimal" placeholder="Ex: 12,5" value="10">
+    <button type="button" class="btn-clear" id="clearBtn">Effacer</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">3. Titrage de l'or</div>
+  <div class="btn-group" id="titrageGroup">
+    <button type="button" class="chip" data-titrage="0.375">9K<small>375 ‰</small></button>
+    <button type="button" class="chip" data-titrage="0.585">14K<small>585 ‰</small></button>
+    <button type="button" class="chip active" data-titrage="0.750">18K<small>750 ‰</small></button>
+    <button type="button" class="chip" data-titrage="0.900">Pièces<small>900 ‰</small></button>
+    <button type="button" class="chip" data-titrage="0.916">22K<small>916 ‰</small></button>
+    <button type="button" class="chip" data-titrage="0.999">24K<small>999 ‰</small></button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">4. Frais acheteurs de la salle (%)</div>
+  <div class="btn-group" id="fraisGroup" style="margin-bottom:8px;">
+    <button type="button" class="chip active" data-frais="11">11 %<small>Domaine</small></button>
+    <button type="button" class="chip" data-frais="14.28">14,28 %<small>Judiciaire</small></button>
+    <button type="button" class="chip" data-frais="20">20 %<small>Réduit</small></button>
+    <button type="button" class="chip" data-frais="22">22 %<small>Courant</small></button>
+    <button type="button" class="chip" data-frais="25">25 %<small>Paris/Live</small></button>
+    <button type="button" class="chip" data-frais="28">28 %<small>Élevé</small></button>
+  </div>
+  <div class="input-row">
+    <input type="text" id="fraisInput" inputmode="decimal" value="11" placeholder="Frais %">
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">5. Cours du lingot 1 kg (€) &amp; Marge (%)</div>
+  <div class="grid-2">
+    <div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Lingot 1 kg (€)</div>
+      <input type="text" id="lingotInput" inputmode="decimal" value="107000">
+    </div>
+    <div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Marge sécurité (%)</div>
+      <input type="text" id="margeInput" inputmode="decimal" value="3">
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var state = {
+    ratio: 1,
+    ratioLabel: "Bijou / Pièce",
+    titrage: 0.750,
+    frais: 11,
+    lingot: 107000,
+    marge: 3
+  };
+
+  try {
+    var saved = localStorage.getItem("calc_or_v6");
+    if (saved) {
+      var parsed = JSON.parse(saved);
+      for (var k in parsed) { state[k] = parsed[k]; }
+    }
+  } catch (e) {}
+
+  function saveState() {
+    try { localStorage.setItem("calc_or_v6", JSON.stringify(state)); } catch (e) {}
+  }
+
+  function parseNum(val) {
+    if (!val) return 0;
+    var n = parseFloat(String(val).replace(/\s/g, "").replace(",", "."));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function fmt(num) {
+    return num.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  }
+
+  var poidsInput = document.getElementById("poidsInput");
+  var fraisInput = document.getElementById("fraisInput");
+  var lingotInput = document.getElementById("lingotInput");
+  var margeInput = document.getElementById("margeInput");
+
+  fraisInput.value = String(state.frais).replace(".", ",");
+  lingotInput.value = String(state.lingot);
+  margeInput.value = String(state.marge).replace(".", ",");
+
+  function updateUIButtons() {
+    document.querySelectorAll("#typeGroup .chip").forEach(function(b) {
+      b.classList.toggle("active", parseFloat(b.getAttribute("data-ratio")) === state.ratio);
+    });
+    document.querySelectorAll("#titrageGroup .chip").forEach(function(b) {
+      b.classList.toggle("active", parseFloat(b.getAttribute("data-titrage")) === state.titrage);
+    });
+    document.querySelectorAll("#fraisGroup .chip").forEach(function(b) {
+      b.classList.toggle("active", parseFloat(b.getAttribute("data-frais")) === state.frais);
+    });
+  }
+
+  function calculate() {
+    var poidsBrut = parseNum(poidsInput.value);
+    state.frais = parseNum(fraisInput.value);
+    state.lingot = parseNum(lingotInput.value);
+    state.marge = parseNum(margeInput.value);
+    saveState();
+
+    var poidsNetAlliage = poidsBrut * state.ratio;
+    var poidsOrFin = poidsNetAlliage * state.titrage;
+    var prixGramme24K = state.lingot / 1000;
+    var valeurMetal = poidsOrFin * prixGramme24K;
+
+    var coefFrais = 1 + (state.frais / 100);
+    var plafondStrict = coefFrais > 0 ? valeurMetal / coefFrais : 0;
+    var plafondPrudent = plafondStrict * (1 - (state.marge / 100));
+
+    var strictParGrammeBrut = poidsBrut > 0 ? plafondStrict / poidsBrut : 0;
+    var prudentParGrammeBrut = poidsBrut > 0 ? plafondPrudent / poidsBrut : 0;
+    var coutReelPrudent = plafondPrudent * coefFrais;
+
+    document.getElementById("resPrudent").textContent = fmt(plafondPrudent) + " €";
+    document.getElementById("resPrudentSub").textContent =
+      "Soit " + fmt(prudentParGrammeBrut) + " €/g brut • Coût frais inclus : " + fmt(coutReelPrudent) + " €";
+    document.getElementById("resStrict").textContent = fmt(plafondStrict) + " €";
+    document.getElementById("resStrictG").textContent = fmt(strictParGrammeBrut) + " €/g";
+    document.getElementById("resMetal").textContent = fmt(valeurMetal) + " €";
+    document.getElementById("resOrFin").textContent = fmt(poidsOrFin) + " g";
+
+    var pct = Math.round(state.ratio * 100);
+    document.getElementById("modeDetail").textContent =
+      "Mode " + state.ratioLabel + " (" + pct + " %) : " + fmt(poidsNetAlliage) + " g d'alliage retenus sur " + fmt(poidsBrut) + " g brut";
+  }
+
+  function bindChips(groupId, handler) {
+    var group = document.getElementById(groupId);
+    group.addEventListener("click", function(e) {
+      var btn = e.target.closest(".chip");
+      if (!btn) return;
+      handler(btn);
+      updateUIButtons();
+      calculate();
+    });
+  }
+
+  bindChips("typeGroup", function(btn) {
+    state.ratio = parseFloat(btn.getAttribute("data-ratio"));
+    state.ratioLabel = btn.getAttribute("data-label");
+  });
+
+  bindChips("titrageGroup", function(btn) {
+    state.titrage = parseFloat(btn.getAttribute("data-titrage"));
+  });
+
+  bindChips("fraisGroup", function(btn) {
+    state.frais = parseFloat(btn.getAttribute("data-frais"));
+    fraisInput.value = String(state.frais).replace(".", ",");
+  });
+
+  [poidsInput, fraisInput, lingotInput, margeInput].forEach(function(inp) {
+    inp.addEventListener("input", calculate);
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", function() {
+    poidsInput.value = "";
+    poidsInput.focus();
+    calculate();
+  });
+
+  updateUIButtons();
+  calculate();
+})();
+</script>
+</body>
+</html>
